@@ -2,7 +2,7 @@
 
 A step-by-step guide to building a custom agent harness for any domain. This guide walks you through the prompts to give Kiro CLI — the agent-harness skill handles the rest.
 
-For the full framework reference, see [skill/SKILL.md](../skill/SKILL.md). For terminology, see [concepts.md](concepts.md).
+For the full framework reference, see [skills/agent-harness/SKILL.md](../skills/agent-harness/SKILL.md). For terminology, see [concepts.md](concepts.md).
 
 ## Prerequisites
 
@@ -35,9 +35,9 @@ Kiro will generate:
 1. An orchestrator agent config (`.kiro/agents/{domain}-orchestrator.json`)
 2. Three subagent configs (planner, worker, evaluator)
 3. A domain skill (`.kiro/skills/{domain}/SKILL.md`) with best practices for your domain
-4. A workdir structure (`.kiro/data/{domain}/`) with `tasks/` and `evolution/` directories
+4. A workdir structure (`./{domain}/`) with `tasks/` and `evolution/` directories
 
-> **TIP**: Look at the pre-built domain skills in this repo (`skills/pptx-building/SKILL.md` and `skills/web-testing/SKILL.md`) as examples of what a good domain skill looks like. You can also write your own domain skill before scaffolding and reference it in your prompt.
+> **TIP**: The pre-built agents in this repo use domain skills from the [skills.sh](https://skills.sh) registry (`pptx` and `webapp-testing` from [anthropics/skills](https://github.com/anthropics/skills), `web-design-guidelines` from [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)). Browse the registry for skills relevant to your domain, or write your own.
 
 ## Step 4: Customize the Generated Configs
 
@@ -60,11 +60,11 @@ cp your-skill/SKILL.md .kiro/skills/your-domain/SKILL.md
 cp your-agents/*.json .kiro/agents/
 
 # Create workdir
-mkdir -p .kiro/data/your-domain/{tasks,evolution}
+mkdir -p your-domain/{tasks,evolution}
 
 # Seed evolution
-echo '{"version":1,"entries":[]}' > .kiro/data/your-domain/evolution/experience-log.json
-echo '# Agent Lessons Learned' > .kiro/data/your-domain/evolution/lessons.md
+echo '{"version":1,"entries":[]}' > your-domain/evolution/experience-log.json
+echo '# Agent Lessons Learned' > your-domain/evolution/lessons.md
 ```
 
 Or create your own `setup.sh` modeled after the one in this repo.

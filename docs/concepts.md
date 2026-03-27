@@ -17,7 +17,7 @@ You launch a custom agent with:
 kiro-cli --agent agent-name
 ```
 
-Agent configs are JSON files. See `skill/references/agent-schema.md` for the full schema.
+Agent configs are JSON files. See `skills/agent-harness/references/agent-schema.md` for the full schema.
 
 ## Skills
 
@@ -27,7 +27,7 @@ A skill is a markdown file at `.kiro/skills/{name}/SKILL.md` that teaches an age
 - **Declarative** — they describe rules and patterns, not executable code
 - **Composable** — an agent can reference multiple skills
 
-Example: the `pptx-building` skill teaches agents how to structure slides, use the What/So What/Now What framework, and enforce a 50-word-per-slide limit.
+Example: the `pptx` skill (from [anthropics/skills](https://github.com/anthropics/skills)) teaches agents how to structure slides, use the What/So What/Now What framework, and enforce a 50-word-per-slide limit.
 
 Skills are installed by placing files in `.kiro/skills/`. There is no `kiro skill install` command — it's file-based.
 

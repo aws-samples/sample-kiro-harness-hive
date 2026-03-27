@@ -54,7 +54,7 @@ The orchestrator will:
 ### Step 5: Explore the output
 
 ```bash
-ls .kiro/data/webapp-dev/tasks/*/work/
+ls webapp/tasks/*/work/
 ```
 
 You should see files like `index.html`, `styles.css`, and `app.js`. Open `index.html` in a browser to see the working app.
@@ -62,7 +62,7 @@ You should see files like `index.html`, `styles.css`, and `app.js`. Open `index.
 Check the evaluation:
 
 ```bash
-cat .kiro/data/webapp-dev/tasks/*/eval.md
+cat webapp/tasks/*/eval.md
 ```
 
 ### Step 6: Iterate (optional)
@@ -84,7 +84,7 @@ You ran a 4-agent system:
 | `webapp-worker` | Worker | Generated HTML/CSS/JS code |
 | `webapp-evaluator` | Evaluator | Scored code quality, accessibility, responsiveness |
 
-The evaluator used the `web-testing` skill's checklists to validate HTML semantics, CSS responsiveness, JS quality, and WCAG 2.1 AA accessibility. See [docs/concepts.md](../docs/concepts.md) for a deeper explanation.
+The evaluator used the `webapp-testing` skill's checklists (from [anthropics/skills](https://github.com/anthropics/skills)) and the `web-design-guidelines` skill (from [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)) to validate HTML semantics, CSS responsiveness, JS quality, and WCAG 2.1 AA accessibility. See [docs/concepts.md](../docs/concepts.md) for a deeper explanation.
 
 ---
 
@@ -112,8 +112,8 @@ Kiro reads the agent-harness skill and creates:
 - **Planner subagent config** (`webapp-planner.json`) — designs component architecture
 - **Worker subagent config** (`webapp-worker.json`) — generates code
 - **Evaluator subagent config** (`webapp-evaluator.json`) — scores quality and accessibility
-- **Domain skill** (`.kiro/skills/web-scaffolding/SKILL.md`) — web development best practices
-- **Workdir structure** at `.kiro/data/webapp-dev/`
+- **Domain skills** — `webapp-testing` and `web-design-guidelines` are installed from the registry by `setup.sh`
+- **Workdir structure** at `webapp/`
 
 ### Step 3: Run a task
 
@@ -128,7 +128,7 @@ Watch the loop run. The orchestrator will present the final output when done.
 Find the generated files:
 
 ```bash
-ls .kiro/data/webapp-dev/tasks/*/work/
+ls webapp/tasks/*/work/
 ```
 
 Open `index.html` in your browser to see the working todo app.
@@ -192,7 +192,7 @@ functionality. Responsive and accessible, using vanilla JS only.
 ### Reference: Directory Structure After Run
 
 ```
-.kiro/data/webapp-dev/
+webapp/
 ├── tasks/
 │   └── todo-app-b4e8c1a2/
 │       ├── goal.md

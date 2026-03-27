@@ -54,13 +54,13 @@ The orchestrator will:
 ### Step 5: Explore the output
 
 ```bash
-ls .kiro/data/ppt-builder/tasks/
+ls ppt/tasks/
 ```
 
 Pick the task directory and explore:
 
 ```bash
-cat .kiro/data/ppt-builder/tasks/*/eval.md
+cat ppt/tasks/*/eval.md
 ```
 
 You'll see per-dimension scores, a weighted average, and a PASS/FAIL verdict.
@@ -80,7 +80,7 @@ You ran a 4-agent system:
 | Agent | Role | What it did |
 |-------|------|-------------|
 | `ppt-orchestrator` | Coordinator | Created the task, managed the loop, ran evolution |
-| `ppt-planner` | Planner | Designed the slide outline using the pptx-building skill |
+| `ppt-planner` | Planner | Designed the slide outline using the pptx skill (from [anthropics/skills](https://github.com/anthropics/skills)) |
 | `ppt-worker` | Worker | Generated slide content in structured markdown |
 | `ppt-evaluator` | Evaluator | Scored quality against the rubric, provided feedback |
 
@@ -112,8 +112,8 @@ Kiro reads the agent-harness skill and creates:
 - **Planner subagent config** (`ppt-planner.json`) — designs slide structure
 - **Worker subagent config** (`ppt-worker.json`) — generates slide content
 - **Evaluator subagent config** (`ppt-evaluator.json`) — scores output quality
-- **Domain skill** (`.kiro/skills/ppt-building/SKILL.md`) — presentation best practices
-- **Workdir structure** at `.kiro/data/ppt-builder/`
+- **Domain skill** — the `pptx` skill is installed from the registry by `setup.sh`
+- **Workdir structure** at `ppt/`
 
 > **NOTE**: The generated configs may differ from the pre-built ones in `agents/`. Both approaches produce working agent systems.
 
@@ -180,7 +180,7 @@ key challenges faced, and Q1 outlook with strategic priorities.
 ### Reference: Directory Structure After Run
 
 ```
-.kiro/data/ppt-builder/
+ppt/
 ├── tasks/
 │   └── qbr-slides-a3f7b2c1/
 │       ├── goal.md

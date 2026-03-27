@@ -30,6 +30,7 @@ The plan→execute→evaluate loop runs until the evaluator's score meets the th
 ## Prerequisites
 
 - **Kiro CLI** installed: `curl -fsSL https://cli.kiro.dev/install | bash`
+- **Node.js v18+** and **npm**: [nodejs.org](https://nodejs.org/) (required for `npx skills add`)
 - **A Kiro account** — sign up at [kiro.dev](https://kiro.dev) (free tier available)
 
 > **No AWS account or Amazon Bedrock access needed.** Kiro handles model inference through your Kiro subscription. See [kiro.dev/pricing](https://kiro.dev/pricing/) for plans and rates.
@@ -54,10 +55,12 @@ Expected output:
 ```
 🐝 Setting up Kiro Harness Hive...
 
+📦 Installing skills from registry (requires internet)...
+
 ✅ Setup complete!
 
 Installed:
-  Skills: agent-harness, pptx-building, web-testing
+  Skills: agent-harness (local), pptx, webapp-testing, web-design-guidelines (registry)
   Agents: ppt-orchestrator, webapp-orchestrator (+ 6 subagents)
 
 Try it now (~2 minutes):
@@ -65,6 +68,10 @@ Try it now (~2 minutes):
 ```
 
 > **WARNING**: If you see `ERROR: kiro-cli not found`, install it first with `curl -fsSL https://cli.kiro.dev/install | bash` and restart your terminal.
+
+> **WARNING**: If you see `ERROR: Node.js and npm are required`, install Node.js v18+ from [nodejs.org](https://nodejs.org/).
+
+> **NOTE**: The `.kiro/` directory contains runtime configs (agent configs, skills). Task outputs go to `ppt/` and `webapp/` in the working directory. Both are already in `.gitignore` — you don't need to commit them.
 
 ### Step 3: Launch the PPT Builder agent
 
@@ -96,14 +103,14 @@ The orchestrator will:
 5. If the score is below 8/10, loop back to step 2 with feedback
 6. Present the final slides when done
 
-Expected result: a complete slide deck in `.kiro/data/ppt-builder/tasks/` with structured markdown slides.
+Expected result: a complete slide deck in `ppt/tasks/` with structured markdown slides.
 
 🎉 **That's the aha moment.** You just ran a multi-agent system with automated quality evaluation.
 
 ### Step 6: Verify it works
 
 ```bash
-ls .kiro/data/ppt-builder/tasks/
+ls ppt/tasks/
 ```
 
 You should see a task directory (e.g., `cloud-migration-a1b2c3d4/`) containing `goal.md`, `plan.md`, `work/`, and `eval.md`.
@@ -112,7 +119,7 @@ You should see a task directory (e.g., `cloud-migration-a1b2c3d4/`) containing `
 
 The orchestrator coordinated three specialized subagents through a structured loop:
 
-- The **planner** designed the slide structure (it knows presentation best practices from the `pptx-building` skill)
+- The **planner** designed the slide structure (it knows presentation best practices from the `pptx` skill, installed from the [skills.sh](https://skills.sh) registry)
 - The **worker** generated the actual content (following the plan and the skill's formatting rules)
 - The **evaluator** scored the output against a rubric and provided specific feedback
 - If the score was below threshold, the loop ran again with the evaluator's feedback
@@ -131,7 +138,7 @@ Then type:
 
 > Scaffold a todo list web app with add, complete, and delete functionality. Vanilla JS, responsive, accessible.
 
-The webapp orchestrator uses the same plan→execute→evaluate pattern but with web development skills. The evaluator checks HTML semantics, CSS responsiveness, JS quality, and WCAG accessibility.
+The webapp orchestrator uses the same plan→execute→evaluate pattern but with web development skills (`webapp-testing` and `web-design-guidelines` from the [skills.sh](https://skills.sh) registry). The evaluator checks HTML semantics, CSS responsiveness, JS quality, and WCAG accessibility.
 
 ## Examples
 
@@ -163,7 +170,7 @@ Apply the harness pattern to any domain — report generation, code review, data
 
 ### The Agent Harness Skill
 
-The skill (`skill/SKILL.md`) is a structured knowledge artifact that teaches Kiro CLI how to:
+The skill (`skills/agent-harness/SKILL.md`) is a structured knowledge artifact that teaches Kiro CLI how to:
 - Scaffold multi-agent systems with an orchestrator pattern
 - Create task directories with goal, plan, work, and eval files
 - Run plan→execute→evaluate loops with rubric-based scoring
@@ -173,9 +180,10 @@ The skill (`skill/SKILL.md`) is a structured knowledge artifact that teaches Kir
 
 | Component | Location | Purpose |
 |-----------|----------|---------|
-| Agent-harness skill | `skill/` | Core framework — teaches Kiro how to build agents |
-| PPTX-building skill | `skills/pptx-building/` | Presentation best practices for the PPT worker |
-| Web-testing skill | `skills/web-testing/` | Code quality and accessibility checks for the web evaluator |
+| Agent-harness skill | `skills/agent-harness/` | Core framework — teaches Kiro how to build agents |
+| PPTX skill | Installed via `npx skills add` | Presentation creation and editing (from [anthropics/skills](https://github.com/anthropics/skills)) |
+| Webapp-testing skill | Installed via `npx skills add` | Browser testing and automation (from [anthropics/skills](https://github.com/anthropics/skills)) |
+| Web-design-guidelines skill | Installed via `npx skills add` | UI design and accessibility audit (from [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)) |
 | Agent configs | `agents/` | 8 pre-built configs (2 orchestrators + 6 subagents) |
 | Setup script | `setup.sh` | One-command install of all skills and agents |
 
@@ -189,8 +197,8 @@ This sample runs locally via Kiro CLI. No AWS infrastructure is deployed.
 
    ```bash
    rm -rf .kiro/agents/ppt-*.json .kiro/agents/webapp-*.json
-   rm -rf .kiro/skills/agent-harness .kiro/skills/pptx-building .kiro/skills/web-testing
-   rm -rf .kiro/data/ppt-builder .kiro/data/webapp-dev
+   rm -rf .kiro/skills/agent-harness .kiro/skills/pptx .kiro/skills/webapp-testing .kiro/skills/web-design-guidelines
+   rm -rf ppt webapp
    ```
 
 3. **Delete the cloned repository** (optional):
@@ -199,6 +207,20 @@ This sample runs locally via Kiro CLI. No AWS infrastructure is deployed.
    cd ..
    rm -rf sample-kiro-harness-hive
    ```
+
+## Troubleshooting
+
+**`kiro-cli` not found**
+Install it with `curl -fsSL https://cli.kiro.dev/install | bash` and restart your terminal.
+
+**Agent fails to start / "agent not found"**
+Run `bash setup.sh` first — it copies agent configs to `.kiro/agents/`. Verify with `kiro-cli agent list`.
+
+**Loop hangs or produces errors**
+Check your Kiro subscription has available credits at [kiro.dev](https://kiro.dev). If the agent times out mid-loop, re-run the same command — the orchestrator reads existing task state and resumes.
+
+**Empty task directory after run**
+The orchestrator creates task directories in `./{domain}/tasks/`. If the directory is empty, the planner subagent may have failed. Check the Kiro CLI output for error messages. Common cause: the skill files weren't installed (re-run `bash setup.sh`).
 
 ## Cost
 
@@ -214,7 +236,7 @@ This sample runs locally via Kiro CLI. No AWS infrastructure is deployed.
 - Agent file writes are scoped to the workdir via `toolsSettings`
 - The orchestrator has no domain-specific tools (least privilege)
 - The evaluator has no shell access (read/write only)
-- See `skill/SKILL.md` § Subagent Design → Key Principles for the full security model
+- See `skills/agent-harness/SKILL.md` § Subagent Design → Key Principles for the full security model
 
 ## License
 

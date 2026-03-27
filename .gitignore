@@ -25,4 +25,10 @@ __pycache__/
 
 # Kiro runtime data (generated at runtime, not committed)
 .kiro/agents/
-.kiro/data/
+.kiro/skills/pptx/
+.kiro/skills/webapp-testing/
+.kiro/skills/web-design-guidelines/
+
+# Agent output directories (generated at runtime, not committed)
+ppt/
+webapp/
