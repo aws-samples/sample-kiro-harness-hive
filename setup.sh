@@ -32,9 +32,9 @@ cp "$SCRIPT_DIR/skills/agent-harness/references/evolution-patterns.md" .kiro/ski
 
 # Install domain skills from the skills.sh registry
 echo "📦 Installing skills from registry (requires internet)..."
-npx skills add https://github.com/anthropics/skills --skill pptx
-npx skills add https://github.com/anthropics/skills --skill webapp-testing
-npx skills add https://github.com/vercel-labs/agent-skills --skill web-design-guidelines
+npx skills add https://github.com/anthropics/skills --skill pptx -y
+npx skills add https://github.com/anthropics/skills --skill webapp-testing -y
+npx skills add https://github.com/vercel-labs/agent-skills --skill web-design-guidelines -y
 
 # Install pre-built agent configs
 cp "$SCRIPT_DIR/agents/"*.json .kiro/agents/
