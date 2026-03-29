@@ -2,6 +2,19 @@
 
 Key terminology and patterns used in the Kiro Harness Hive. Read this before diving into the examples if you're new to Kiro's agent system.
 
+## Harness Generation
+
+The core value of this repository is the **agent-harness skill** — a structured
+knowledge artifact that teaches Kiro CLI how to generate multi-agent harnesses
+for any domain. When you describe your use case to Kiro, the skill guides it to:
+
+1. Create an orchestrator with the plan→execute→evaluate loop
+2. Create dedicated subagents (planner, worker, evaluator) with scoped permissions
+3. Wire domain-specific skills to the right subagent roles
+4. Set up task directories, evolution, and rubric-based evaluation
+
+The PPT Builder and Web App Dev in this repo are examples of what the skill generates.
+
 ## Custom Agents
 
 A custom agent is a Kiro CLI agent with its own configuration file (`.kiro/agents/{name}.json`). Unlike the default agent, a custom agent has:
@@ -64,6 +77,16 @@ The core execution pattern:
 ```
 
 Each iteration is archived in `history/round-{N}/` so you can see what changed between rounds. The evaluator scores each rubric dimension 1-10 and computes a weighted average.
+
+## Plan Adherence & Regression Detection
+
+The evaluator performs three checks beyond dimension scoring:
+
+1. **Plan Adherence** — reads plan.md, extracts every numbered step, and verifies corresponding output exists in work/. Missing steps with no documented skip reason are flagged.
+2. **Verification Checklist** — on rounds > 1, the planner includes a checklist of prior-round fixes in plan.md. The evaluator evaluates every checklist item and reports pass/fail per item.
+3. **Regression Detection** — on rounds > 1, the evaluator scans history/round-{1..N-1}/eval.md and changelog.md to build a cumulative fixes list. It verifies each prior fix is still present. If a fix was applied and then lost, it's flagged with `[REGRESSION]` and scored more harshly than a first-time miss.
+
+The verdict uses **per-dimension threshold** scoring: a task PASSES only when EVERY dimension scores >= the threshold. The weighted average is informational only — a single weak dimension fails the entire evaluation even if the average is high.
 
 ## Task Directories
 

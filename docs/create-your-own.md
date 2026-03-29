@@ -41,6 +41,18 @@ Kiro will generate:
 
 ## Step 4: Customize the Generated Configs
 
+### How Skills Get Wired to Roles
+
+When the harness generator creates subagents, it maps domain skills to the right roles:
+
+| Role | Gets skills for... | Example (Web App Dev) |
+|------|--------------------|----------------------|
+| Worker | Production/creation | web-design-guidelines (UI style) |
+| Evaluator | Testing/validation | webapp-testing (quality checks) |
+| Planner | Both (needs full picture) | Both skills |
+
+This ensures each subagent has the domain knowledge it needs — and only what it needs. The worker knows how to build well; the evaluator knows how to test well; the planner sees both perspectives.
+
 After Kiro scaffolds, review and tweak:
 
 - **Orchestrator prompt**: Adjust `pass_threshold` and `max_iterations` defaults. Higher threshold = more iterations but better quality.

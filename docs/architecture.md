@@ -2,6 +2,10 @@
 
 > **New to Kiro agents?** Read [concepts.md](concepts.md) first for an overview of custom agents, skills, subagents, and the orchestrator pattern.
 
+The agent-harness skill generates this architecture for any domain. The diagrams
+below show the general pattern — the PPT Builder and Web App Dev examples are
+specific instances of it.
+
 ## Orchestrator → Subagent Flow
 
 ```
@@ -27,10 +31,13 @@
 │ • Reads goal │  │ • Reads plan │  │ • Reads goal     │
 │ • Reads      │  │ • Produces   │  │   (rubric)       │
 │   lessons    │  │   artifacts  │  │ • Reads work/    │
-│ • Writes     │  │   in work/   │  │ • Scores 1-10    │
-│   plan.md    │  │ • File-only  │  │   per dimension  │
-│              │  │   tools      │  │ • Writes eval.md │
-│ Has: fs_*    │  │ Has: fs_*    │  │ Has: fs_*        │
+│ • Writes     │  │   in work/   │  │ • Plan Adherence │
+│   plan.md    │  │ • File-only  │  │ • Regression     │
+│              │  │   tools      │  │   detection      │
+│ Has: fs_*    │  │ Has: fs_*    │  │ • Per-dimension  │
+│              │  │              │  │   threshold      │
+│              │  │              │  │ • Writes eval.md │
+│              │  │              │  │ Has: fs_*        │
 │              │  │              │  │ No shell, no API │
 └──────────────┘  └──────────────┘  └──────────────────┘
 ```
@@ -98,6 +105,12 @@ After each subagent completes, the orchestrator verifies the expected output fil
 
 ### File-Based Communication
 All agent output goes to files in the task directory, not inline in prompts. This keeps context clean and enables history tracking.
+
+### Plan Adherence & Regression Detection
+The evaluator doesn't just score dimensions — it verifies the worker followed the plan. Every numbered step in plan.md must have corresponding output. On retries, the evaluator builds a cumulative fixes checklist from prior rounds and flags regressions (fixes that were applied then lost) with `[REGRESSION]` tags, scoring them more harshly.
+
+### Per-Dimension Threshold
+A task PASSES only when every dimension scores >= the threshold individually. The weighted average is informational only. This prevents a strong dimension from masking a weak one.
 
 ## Single Agent vs Harness Pattern
 

@@ -94,7 +94,7 @@ Write `goal.md` with:
 - Acceptance criteria (how to know it's done)
 - Evaluation rubric (custom scoring dimensions for this task — see Evaluation Rubric Design below)
 - Settings (optional — overrides agent defaults):
-  - `pass_threshold`: minimum weighted score to PASS (omit to use agent default)
+  - `pass_threshold`: minimum score each dimension must meet to PASS (omit to use agent default)
   - `max_iterations`: maximum plan→execute→evaluate loops (omit to use agent default)
 
 Settings precedence: goal.md Settings section > orchestrator prompt defaults. If goal.md omits Settings, the orchestrator's defaults apply.
@@ -176,6 +176,23 @@ Read {task_dir}/goal.md — extract the Evaluation Rubric (dimensions, weights, 
 Read {task_dir}/plan.md for intended approach.
 Read {task_dir}/work/ for actual output.
 If {task_dir}/eval.md exists, read it — do not repeat prior feedback.
+If {task_dir}/history/ exists, read all prior round eval.md and changelog.md files
+to build a cumulative fixes checklist (see Plan Adherence below).
+
+PLAN ADHERENCE CHECK (mandatory for every round):
+1. Read plan.md and extract every numbered step and its expected output.
+2. For each step, verify the corresponding output exists in work/.
+   If a step has no output and no documented skip reason, flag it.
+3. If plan.md contains a "Verification Checklist" section, evaluate every
+   checklist item and report pass/fail per item in eval.md.
+4. For rounds > 1: build a CUMULATIVE FIXES CHECKLIST from all prior rounds.
+   Scan history/round-{1..N-1}/eval.md for every fix requested, and
+   history/round-{1..N-1}/changelog.md for every fix applied.
+   Verify each prior fix is STILL PRESENT in the current work/ output.
+   If any prior fix has regressed, flag it as a regression and deduct from
+   the relevant dimension. Regressions are scored more harshly than
+   first-time misses (a fix that was applied and then lost is worse than
+   one never applied).
 
 For EACH dimension in the rubric:
 - Score 1-10 based on the "What to check" criteria
@@ -184,11 +201,22 @@ For EACH dimension in the rubric:
 Compute overall score as weighted average (sum of score × weight).
 If no weights specified, use equal weights.
 
+Verdict rule: PASS only if EVERY dimension scores >= threshold.
+If ANY single dimension scores below threshold, verdict is FAIL —
+even if the weighted average exceeds the threshold.
+
 Write {task_dir}/eval.md with:
-- Per-dimension scores, weights, and justification
-- Overall weighted score
-- PASS (>= threshold from goal.md Settings, or from orchestrator defaults) or FAIL
-- If FAIL: specific, actionable feedback for retry tied to lowest-scoring dimensions
+- Plan Adherence Report:
+  - Steps completed vs planned (e.g., "8/9 steps completed")
+  - Verification Checklist results (if plan.md has one): pass/fail per item
+  - Cumulative Fixes Status (rounds > 1): list every prior-round fix,
+    whether it is still present (✓) or regressed (✗), with file/line ref
+  - Any regressions flagged with "[REGRESSION]" tag
+- Per-dimension scores, weights, whether each meets threshold, and justification
+- Overall weighted score (informational only — verdict is per-dimension)
+- List of dimensions below threshold (or "None")
+- PASS or FAIL based on per-dimension rule above
+- If FAIL: specific, actionable feedback for retry tied to below-threshold dimensions
 ```
 
 ### 6. Loop
@@ -240,6 +268,7 @@ Changelog format (`history/round-{N}/changelog.md`):
       },
       "overall": 6.3,
       "verdict": "FAIL",
+      "dimensions_below_threshold": ["Data Accuracy", "Coverage", "Clarity"],
       "feedback_summary": "Coverage gaps in Risks quadrant; Data Accuracy needs source links",
       "changelog_summary": null
     },
@@ -254,6 +283,7 @@ Changelog format (`history/round-{N}/changelog.md`):
       },
       "overall": 8.2,
       "verdict": "FAIL",
+      "dimensions_below_threshold": ["Data Accuracy"],
       "feedback_summary": "Data Accuracy still missing 2 source links in Background",
       "changelog_summary": "Added Risks quadrant content, linked 4 data sources to claims"
     }
@@ -475,6 +505,7 @@ Weights must sum to 1.0. If omitted, evaluator uses equal weights across all dim
 - For code-producing agents: consider dimensions like test coverage, type safety, no lint errors
 - For data-producing agents: consider dimensions like source traceability, completeness, freshness
 - For document-producing agents: consider dimensions like format compliance, clarity, audience fit
+- Plan Adherence is enforced by the evaluator as a mandatory check (not a rubric dimension) — the evaluator verifies every plan step has output, checks verification checklists, and tracks cumulative fix regressions across rounds. This is separate from the rubric to avoid diluting domain-specific dimensions, but regressions and plan deviations deduct from the most relevant rubric dimension (e.g., Completeness, Structure, or Format).
 
 ### Example rubrics by domain
 
@@ -513,9 +544,9 @@ Report generation:
 - Task IDs: `{slug}-{8char_hex}` format — slug is kebab-case from goal (e.g., `blog-post-draft-a1b2c3d4`)
 - To resume a task, user provides the task dir name — orchestrator detects progress and resumes from the right step
 - All agent output goes to files, not inline in prompts (keeps context clean)
-- Evaluator scores are integers 1-10 per rubric dimension, overall is weighted average
+- Evaluator scores are integers 1-10 per rubric dimension; verdict requires every dimension to meet the threshold (not just the weighted average)
 - Rubric is defined in goal.md per task; agent-level default rubric goes in orchestrator prompt
-- pass_threshold and max_iterations: set agent defaults in orchestrator prompt, override per-task in goal.md Settings section
+- pass_threshold and max_iterations: set agent defaults in orchestrator prompt, override per-task in goal.md Settings section. Verdict is per-dimension: every dimension must score >= threshold to PASS.
 - Evolution lessons use imperative form: "Do X when Y", "Avoid X because Y"
 
 ## Lessons from Experience
@@ -550,6 +581,13 @@ Practical lessons learned from scaffolding and running harness agents (report-ge
 - Do design rubrics with 3-6 dimensions. More than 6 dilutes evaluator focus.
 - Do include a math/accuracy dimension for any agent that produces numerical output (cost estimates, metrics, calculations). The evaluator should spot-check arithmetic.
 - Do weight the hardest-to-get-right dimension highest — that's where iteration loops add the most value.
+
+### Plan Adherence & Regression Prevention
+
+- Do instruct the evaluator to check every numbered plan step against work/ output. Silent drops are worse than documented skips.
+- Do instruct the planner to include a "Verification Checklist" in plan.md for rounds > 1. The evaluator uses this as a machine-readable scoring input.
+- Do instruct the evaluator to build a cumulative fixes checklist from all prior history/round-*/eval.md and changelog.md files. A fix that was applied in round N and regressed in round N+1 should be scored more harshly than a first-time miss.
+- Avoid relying solely on prev-eval.md for continuity — it only carries the most recent round's feedback. The evaluator must scan the full history/ directory to catch regressions from any prior round.
 
 ### Write Path Guards
 
