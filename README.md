@@ -3,8 +3,9 @@
 Generate custom multi-agent systems for any domain using the **agent-harness skill**.
 Describe your use case to Kiro CLI, and the skill scaffolds an orchestrator with
 plan→execute→evaluate loops, dedicated subagents, rubric-based evaluation, and
-self-improvement through evolution. This repo contains the skill itself and two
-example harnesses (PPT Builder and Web App Dev) showing what it generates.
+self-improvement through evolution. This repo contains the skill itself and three
+example harnesses: PPT Builder, local Web App Dev, and a Sprites-backed Web App Dev
+harness that builds, tests, and launches code on remote computers.
 
 ## Architecture
 
@@ -38,6 +39,7 @@ The plan→execute→evaluate loop runs until the evaluator's score meets the th
 - **Kiro CLI** installed: `curl -fsSL https://cli.kiro.dev/install | bash`
 - **Node.js v18+** and **npm**: [nodejs.org](https://nodejs.org/) (required for `npx skills add`)
 - **A Kiro account** — sign up at [kiro.dev](https://kiro.dev) (free tier available)
+- **A Sprites account** — required only for the Sprites-backed web-app example
 
 > **No AWS account or Amazon Bedrock access needed.** Kiro handles model inference through your Kiro subscription. See [kiro.dev/pricing](https://kiro.dev/pricing/) for plans and rates.
 
@@ -66,11 +68,11 @@ Expected output:
 ✅ Setup complete!
 
 Installed:
-  Skills: agent-harness (local), pptx, webapp-testing, web-design-guidelines (registry)
-  Agents: ppt-orchestrator, webapp-orchestrator (+ 6 subagents)
+  Skills: agent-harness, sprites-harness (local); pptx, webapp-testing, web-design-guidelines (registry)
+  Agents: PPT, local web-app, and Sprites web-app harnesses
 
 Try it now (~2 minutes):
-  kiro-cli --agent ppt-orchestrator
+  kiro-cli --agent sprites-webapp-orchestrator
 ```
 
 > **WARNING**: If you see `ERROR: kiro-cli not found`, install it first with `curl -fsSL https://cli.kiro.dev/install | bash` and restart your terminal.
@@ -149,6 +151,31 @@ For a deeper explanation of these concepts, see [docs/concepts.md](docs/concepts
 
 > 📎 Want to see another example? The repo also includes a [Web App Dev agent](examples/web-app-dev.md) that scaffolds web apps with Playwright testing and Creative UI scoring.
 
+## Sprites Integrations
+
+### Build and launch harness workloads on Sprites
+
+The [Sprites Web App Dev example](examples/sprites-web-app-dev.md) keeps orchestration local but routes application files, build commands, tests, and the running service to a task-scoped [Sprite](https://sprites.dev):
+
+```bash
+bash setup.sh
+kiro-cli --agent sprites-webapp-orchestrator
+```
+
+Its lifecycle, worker, and evaluator agents share a deterministic Sprite through `environment.json`. The worker launches a supervised Sprite service; the evaluator tests the authoritative remote files and that same service. The Sprite is retained for inspection and refinement unless the user explicitly confirms cleanup.
+
+Kiro authenticates to `https://sprites.dev/mcp` with browser OAuth. The example requires the Sprites MCP filesystem tools (`file_read`, `file_write`, and `file_list`) as well as exec and service tools.
+
+### Run Kiro itself inside a Sprite
+
+The [Kiro in a Sprite example](examples/kiro-in-a-sprite.md) provisions a persistent remote Harness Hive host, installs Kiro CLI inside it, validates all agent configs, and launches an interactive session:
+
+```bash
+scripts/kiro-in-sprite.sh --sprite kiro-harness-demo
+```
+
+In this mode, use `webapp-orchestrator` or `ppt-orchestrator`: their normal file and shell tools already execute inside the host Sprite. Interactive authentication uses Kiro's remote device flow; headless runs can receive `KIRO_API_KEY` from a secret store without committing it to the Sprite workspace.
+
 ## Build Your Own Agent Harness
 
 The agent-harness skill can generate harnesses for any domain with a plan→produce→review workflow. Install it into any project:
@@ -184,6 +211,8 @@ harness for me.
 | [Concepts](docs/concepts.md) | Custom agents, skills, subagents, orchestrator pattern, evolution |
 | [Architecture](docs/architecture.md) | Detailed diagrams of orchestrator flow, task lifecycle, evolution loop |
 | [Create Your Own](docs/create-your-own.md) | Step-by-step guide to building a custom agent harness |
+| [Sprites Web App Dev](examples/sprites-web-app-dev.md) | Build, test, and launch a harness-generated app in a task-scoped Sprite |
+| [Kiro in a Sprite](examples/kiro-in-a-sprite.md) | Provision a persistent Sprite that runs Kiro CLI and Harness Hive |
 
 ## Troubleshooting
 
@@ -204,6 +233,7 @@ The orchestrator creates task directories in `./{domain}/tasks/`. If the directo
 - **Kiro CLI usage** consumes credits from your Kiro subscription
 - See [kiro.dev/pricing](https://kiro.dev/pricing/) for current plans and rates
 - **No AWS infrastructure deployed** — no additional AWS charges
+- The Sprites-backed example consumes resources in your Sprites organization until you explicitly clean up its retained Sprite
 - Estimated credit usage per example run: a few prompts (plan + execute + evaluate per iteration)
 
 ## License

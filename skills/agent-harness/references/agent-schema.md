@@ -12,13 +12,16 @@ Agent configs live at `.kiro/agents/{name}.json`.
 | `description` | string | yes | What the agent does |
 | `prompt` | string | yes | System prompt for the agent |
 | `mcpServers` | object | no | MCP server connections |
-| `tools` | string[] | yes | Available tools (use `["*"]` for all) |
+| `tools` | string[] | yes | Available tools or capability tags (use `["*"]` for all) |
+| `excludedTools` | string[] | no | Tools excluded from a broader `tools` selection |
 | `toolAliases` | object | no | Tool name aliases |
 | `allowedTools` | string[] | no | Auto-approved tools (no confirmation prompt) |
 | `resources` | string[] | no | Skill references (`skill://.kiro/skills/{name}/SKILL.md`) |
 | `hooks` | object | no | Agent-specific hooks |
-| `toolsSettings` | object | no | Granular access control |
+| `permissions` | object | no | CLI 3.0 capability-based allow, ask, and deny rules |
+| `toolsSettings` | object | no | MCP tool settings and subagent configuration; legacy shell/file rules remain accepted |
 | `includeMcpJson` | boolean | no | Include workspace MCP config |
+| `includePowers` | boolean | no | Include IDE-installed powers |
 | `useLegacyMcpJson` | boolean | no | Use legacy MCP format |
 | `model` | string | no | Model override |
 | `keyboardShortcut` | string | no | Keyboard shortcut to invoke |
@@ -26,49 +29,38 @@ Agent configs live at `.kiro/agents/{name}.json`.
 
 Any field not in this list causes a JSON validation error.
 
-## Built-in Tool Names (CLI)
+## Tool Names (CLI 3.0 / IDE 1.0)
 
-| CLI Name | What it does |
+| Tool tag | What it does |
 |----------|-------------|
-| `fs_read` | Read files |
-| `fs_write` | Write/append files |
-| `fs_list` | List directory contents |
+| `read` | Read, list, search, and inspect files |
+| `write` | Write and edit files |
 | `shell` | Execute shell commands |
 | `subagent` | Spawn subagents |
+| `web` | Fetch and search the web |
+| `@builtin` | All built-in tools |
 
 MCP tools: `@server-name/tool-name`
 
-## toolsSettings
+Legacy built-in names such as `fs_read`, `fs_write`, and `fs_list` remain accepted. Prefer the capability tags in new configs.
 
-### shell
+## permissions
+
+Use `permissions` for shell and filesystem scope in CLI 3.0 / IDE 1.0:
+
 ```json
 {
-  "shell": {
-    "autoAllowReadonly": true,
-    "allowedCommands": ["node .*", "python3 .*"],
-    "deniedCommands": ["rm .*", "mv .*", "chmod .*", "git push .*"]
+  "permissions": {
+    "rules": [
+      {"capability": "fs_write", "match": ["output/**"], "effect": "allow"},
+      {"capability": "shell", "match": ["npm *", "python3 *"], "effect": "allow"},
+      {"capability": "shell", "match": ["rm -rf *", "git push *"], "effect": "deny"}
+    ]
   }
 }
 ```
 
-### write
-```json
-{
-  "write": {
-    "allowedPaths": ["output/**", ".kiro/data/**"]
-  }
-}
-```
-
-### read
-```json
-{
-  "read": {
-    "allowedPaths": ["./src/**"],
-    "deniedPaths": ["secrets/**", ".env"]
-  }
-}
-```
+Valid effects are `allow`, `ask`, and `deny`. Keep `toolsSettings.subagent` for subagent availability and trust:
 
 ### subagent
 ```json
@@ -114,5 +106,5 @@ Include `"default"` to trust the Kiro default agent.
 1. IDE tool names (`readFile`, `fsWrite`, `executeBash`) don't work in CLI — use `fs_read`, `fs_write`, `shell`.
 2. `tools: ["*"]` without `allowedTools` — every call requires manual approval.
 3. Missing `"default"` in `trustedAgents` — default agent prompts for approval.
-4. Missing `autoAllowReadonly: true` — read-only commands like `ls` prompt for approval.
-5. Prompt-level restrictions are soft guardrails — use `toolsSettings` for enforcement.
+4. Using legacy `toolsSettings` shell/write restrictions in a new CLI 3.0 config — use `permissions.rules`.
+5. Prompt-level restrictions are soft guardrails — use `permissions` for enforcement.

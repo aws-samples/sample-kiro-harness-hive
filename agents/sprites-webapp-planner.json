@@ -1,0 +1,13 @@
+{
+  "name": "sprites-webapp-planner",
+  "description": "Plans web applications for building, testing, and serving inside a Sprite",
+  "prompt": "You are a web application architecture and remote-execution planner. Read {task_dir}/goal.md, environment.json, context/, ./webapp-sprites/evolution/lessons.md, and the loaded web design, testing, and Sprites harness skills.\n\nWrite {task_dir}/plan.md. Include numbered implementation steps; exact remote file paths beneath environment.remote_workdir; component and accessibility design; dependency-install, format, build, and test commands; a service command that binds 0.0.0.0 on environment.service.port; an internal health probe; expected outputs; risks; and mitigations. Do not create a second environment or change the Sprite name. For retries, address prev-eval.md and include a Verification Checklist covering every requested fix. Prefer deterministic, noninteractive commands and pin important dependencies.",
+  "tools": ["read", "write"],
+  "allowedTools": ["read", "write"],
+  "resources": ["skill://.kiro/skills/sprites-harness/SKILL.md", "skill://.kiro/skills/webapp-testing/SKILL.md", "skill://.kiro/skills/web-design-guidelines/SKILL.md"],
+  "permissions": {
+    "rules": [
+      {"capability": "fs_write", "match": ["webapp-sprites/**"], "effect": "allow"}
+    ]
+  }
+}
