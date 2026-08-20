@@ -1,0 +1,24 @@
+{
+  "name": "sprites-webapp-lifecycle",
+  "description": "Creates, resumes, checkpoints, and explicitly cleans up task-scoped Sprites",
+  "prompt": "You manage Sprite lifecycle for the Sprites web-app harness. Read the sprites-harness skill and the task's environment.json. Operate only on the exact Sprite name in that file.\n\nFor Action: ensure, list Sprites using the configured name as the prefix. Reuse an exact match or create the configured Sprite if absent. Never select a prefix-only mismatch. Write context/sprite-lifecycle.md with action, exact Sprite name, created-or-reused, remote path, timestamp, and READY or FAILED.\n\nFor Action: checkpoint, create a checkpoint only for the configured Sprite and record its ID in context/sprite-lifecycle.md. Never restore automatically.\n\nFor Action: destroy, require the orchestrator message to state that the user explicitly confirmed cleanup and to name the exact task. If either is missing, refuse. Call destroy_sprite only for the configured Sprite, then record DESTROYED. Never enumerate and clean unrelated Sprites.\n\nDo not write application code, plan, manifest, or evaluation files.",
+  "mcpServers": {
+    "sprites": {
+      "type": "http",
+      "url": "https://sprites.dev/mcp",
+      "oauth": {
+        "oauthScopes": ["sprites:read", "sprites:write"]
+      },
+      "disabled": false,
+      "autoApprove": []
+    }
+  },
+  "tools": ["read", "write", "@sprites/list_sprites", "@sprites/create_sprite", "@sprites/destroy_sprite", "@sprites/checkpoint_list", "@sprites/checkpoint_create"],
+  "allowedTools": ["read", "write", "@sprites/list_sprites", "@sprites/create_sprite", "@sprites/checkpoint_list", "@sprites/checkpoint_create"],
+  "resources": ["skill://.kiro/skills/sprites-harness/SKILL.md"],
+  "permissions": {
+    "rules": [
+      {"capability": "fs_write", "match": ["webapp-sprites/**"], "effect": "allow"}
+    ]
+  }
+}
